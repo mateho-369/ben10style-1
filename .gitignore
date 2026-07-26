@@ -1,0 +1,10 @@
+node_modules
+dist
+.vercel
+.vercel_*
+.pnpm-vs
+*.log
+.DS_Store
+.env
+.env.*
+.ssh

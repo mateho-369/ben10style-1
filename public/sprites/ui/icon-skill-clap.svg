@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="bg" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#4a1818"/><stop offset="100%" stop-color="#120606"/></radialGradient>
+    <filter id="g"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="url(#bg)" stroke="#ff6655" stroke-width="5"/>
+  <!-- two fists -->
+  <ellipse cx="42" cy="68" rx="16" ry="18" fill="#c0392b" stroke="#7a1810" stroke-width="2"/>
+  <ellipse cx="86" cy="68" rx="16" ry="18" fill="#c0392b" stroke="#7a1810" stroke-width="2"/>
+  <!-- shockwave -->
+  <path d="M64 30 Q78 64 64 98 Q50 64 64 30" fill="none" stroke="#ffe066" stroke-width="4" filter="url(#g)"/>
+  <path d="M30 50 H50 M78 50 H98 M30 78 H50 M78 78 H98" stroke="#ffaa88" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+</svg>

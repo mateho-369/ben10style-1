@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#2a4030"/><stop offset="100%" stop-color="#0a120e"/>
+    </radialGradient>
+    <linearGradient id="fist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d4a574"/><stop offset="100%" stop-color="#8b5a2b"/>
+    </linearGradient>
+    <filter id="g"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="url(#bg)" stroke="#7CFF6B" stroke-width="5"/>
+  <!-- impact rings -->
+  <circle cx="64" cy="64" r="42" fill="none" stroke="#7CFF6B" stroke-width="2" opacity="0.35"/>
+  <!-- fist -->
+  <ellipse cx="64" cy="70" rx="22" ry="20" fill="url(#fist)" stroke="#5a3a18" stroke-width="2"/>
+  <rect x="48" y="48" width="10" height="18" rx="4" fill="#c49564" stroke="#5a3a18" stroke-width="1.5"/>
+  <rect x="59" y="44" width="10" height="20" rx="4" fill="#d4a574" stroke="#5a3a18" stroke-width="1.5"/>
+  <rect x="70" y="48" width="10" height="18" rx="4" fill="#c49564" stroke="#5a3a18" stroke-width="1.5"/>
+  <path d="M42 68 Q36 64 40 58 Q48 52 52 58" fill="#c49564" stroke="#5a3a18" stroke-width="1.5"/>
+  <!-- green energy slash -->
+  <path d="M28 40 Q64 20 100 40" fill="none" stroke="#7CFF6B" stroke-width="4" stroke-linecap="round" opacity="0.85" filter="url(#g)"/>
+  <path d="M32 92 Q64 108 96 92" fill="none" stroke="#3dff6a" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+</svg>
