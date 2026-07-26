@@ -123,29 +123,79 @@ export class OmniformGame {
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = new BloomEffect({ intensity: 0.65, luminanceThreshold: 0.3, luminanceSmoothing: 0.22 });
+    this.bloom = new BloomEffect({
+      intensity: 0.88,
+      luminanceThreshold: 0.2,
+      luminanceSmoothing: 0.3,
+      mipmapBlur: true,
+    });
     this.composer.addPass(new EffectPass(
       this.camera, this.bloom,
-      new HueSaturationEffect({ saturation: 0.14 }),
-      new BrightnessContrastEffect({ contrast: 0.06 }),
+      new HueSaturationEffect({ saturation: 0.18 }),
+      new BrightnessContrastEffect({ contrast: 0.08 }),
     ));
     this.applyGraphics();
 
-    this.scene.add(new THREE.AmbientLight(0x3a5060, 0.55));
-    this.scene.add(new THREE.HemisphereLight(0x7cffb0, 0x1a2030, 0.55));
-    const key = new THREE.DirectionalLight(0xe8fff0, 1.15);
-    key.position.set(8, 18, 6);
+    // Cinematic multi-light rig — studio-quality character read
+    this.scene.add(new THREE.AmbientLight(0x243044, 0.35));
+    this.scene.add(new THREE.HemisphereLight(0xc5ddff, 0x1a1218, 0.85));
+    const key = new THREE.DirectionalLight(0xfff4e8, 1.55);
+    key.position.set(10, 22, 9);
     key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    key.shadow.camera.left = -25; key.shadow.camera.right = 25;
-    key.shadow.camera.top = 25; key.shadow.camera.bottom = -25;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.bias = -0.0002;
+    key.shadow.normalBias = 0.04;
+    key.shadow.camera.left = -28; key.shadow.camera.right = 28;
+    key.shadow.camera.top = 28; key.shadow.camera.bottom = -28;
+    key.shadow.camera.far = 60;
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight(0x00e5ff, 0.45);
-    rim.position.set(-10, 6, -8);
+    const rim = new THREE.DirectionalLight(0x55eeff, 0.95);
+    rim.position.set(-14, 9, -12);
     this.scene.add(rim);
-    const fill = new THREE.PointLight(0xd4af5a, 0.45, 40);
-    fill.position.set(0, 6, 0);
+    const rim2 = new THREE.DirectionalLight(0xff88aa, 0.35);
+    rim2.position.set(6, 4, -14);
+    this.scene.add(rim2);
+    const fill = new THREE.PointLight(0x7cff9a, 0.85, 52, 1.4);
+    fill.position.set(0, 7.5, 2);
     this.scene.add(fill);
+    const kick = new THREE.PointLight(0xffb070, 0.5, 36, 1.8);
+    kick.position.set(-5, 2.8, 7);
+    this.scene.add(kick);
+    // Omnitrix accent light that follows hero slightly
+    const omniLight = new THREE.PointLight(0x7cff6b, 0.55, 10, 2);
+    omniLight.position.set(0, 1.5, 0);
+    omniLight.name = 'omniLight';
+    this.scene.add(omniLight);
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMappingExposure = 1.28;
+    // PMREM studio environment for realistic PBR reflections on metal/crystal
+    try {
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      const envScene = new THREE.Scene();
+      envScene.add(new THREE.HemisphereLight(0xb0d0ff, 0x204030, 1.2));
+      const c1 = new THREE.Mesh(
+        new THREE.SphereGeometry(8, 16, 12),
+        new THREE.MeshBasicMaterial({ color: 0x88aacc, side: THREE.BackSide }),
+      );
+      envScene.add(c1);
+      const c2 = new THREE.Mesh(
+        new THREE.SphereGeometry(3, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0x7cff6b }),
+      );
+      c2.position.set(4, 5, -3);
+      envScene.add(c2);
+      const c3 = new THREE.Mesh(
+        new THREE.SphereGeometry(2.5, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffaa66 }),
+      );
+      c3.position.set(-5, 2, 4);
+      envScene.add(c3);
+      const envTex = pmrem.fromScene(envScene, 0.04).texture;
+      this.scene.environment = envTex;
+      pmrem.dispose();
+    } catch {
+      /* env optional */
+    }
 
     this.world = new World({ gravity: new Vec3(0, -28, 0) });
     const gMat = new Material('ground');
@@ -1338,8 +1388,13 @@ export class OmniformGame {
     }
     if (!silent) {
       playSfx('transform');
-      this.burst(this.heroPos(), this.form.color, 28, 7);
-      this.ringBurst(this.heroPos(), this.form.color);
+      const p = this.heroPos();
+      this.burst(p, this.form.color, 44, 9);
+      this.burst(p.clone().add(new THREE.Vector3(0, 1.15, 0)), 0xffffff, 16, 6);
+      this.ringBurst(p, this.form.color);
+      this.ringBurst(p.clone().add(new THREE.Vector3(0, 0.35, 0)), 0x7cff6b);
+      this.transformFx = 0.7;
+      this.camShake = Math.max(this.camShake, 0.55);
       this.toast(this.form.name.toUpperCase() + '!');
       if (this.meta.settings.voice > 0.05) {
         speakLine(this.form.voiceLine, 1.05, id === 'brute' || id === 'waybig' ? 0.7 : 1.1, this.meta.settings.voice * this.meta.settings.master);
@@ -2155,19 +2210,87 @@ export class OmniformGame {
   private animateHero(dt: number, running: boolean) {
     if (!this.heroRig) return;
     const t = this.elapsed;
-    const swing = running ? Math.sin(t * 12) * 0.55 : Math.sin(t * 2) * 0.08;
+    const spd = running ? 12.5 : 2.0;
+    const amp = running ? 0.68 : 0.1;
+    const swing = Math.sin(t * spd) * amp;
     this.heroRig.leftLeg.rotation.x = swing;
     this.heroRig.rightLeg.rotation.x = -swing;
-    if (this.atkTimer <= 0.05) {
-      this.heroRig.leftArm.rotation.x = -swing * 0.7;
-      this.heroRig.rightArm.rotation.x = swing * 0.7;
+    // Weight shift + torso
+    this.heroRig.body.rotation.y = Math.sin(t * spd * 0.5) * (running ? 0.1 : 0.035);
+    this.heroRig.body.rotation.z = Math.sin(t * spd) * (running ? 0.06 : 0.018);
+    this.heroRig.body.position.y = Math.sin(t * spd * 2) * (running ? 0.07 : 0.038);
+    if (this.atkTimer <= 0.05 && this.rolling <= 0) {
+      this.heroRig.leftArm.rotation.x = -swing * 0.9;
+      this.heroRig.rightArm.rotation.x = swing * 0.9;
+      this.heroRig.leftArm.rotation.z = 0.14 + Math.sin(t * 2.1) * 0.05;
+      this.heroRig.rightArm.rotation.z = -0.14 - Math.sin(t * 2.1) * 0.05;
+    }
+    if (this.heroRig.head) {
+      let yaw = Math.sin(t * 1.2) * 0.14;
+      let pitch = Math.sin(t * 0.85) * 0.05;
+      if (this.lockedTarget) {
+        const to = this.enemyPos(this.lockedTarget).sub(this.heroPos());
+        yaw = THREE.MathUtils.clamp(
+          Math.atan2(to.x, to.z) - this.heroRig.root.rotation.y,
+          -0.6,
+          0.6,
+        );
+        pitch = THREE.MathUtils.clamp(-to.y * 0.02, -0.22, 0.28);
+      }
+      this.heroRig.head.rotation.y = THREE.MathUtils.damp(this.heroRig.head.rotation.y, yaw, 7, dt);
+      this.heroRig.head.rotation.x = THREE.MathUtils.damp(this.heroRig.head.rotation.x, pitch, 7, dt);
     }
     if (this.heroRig.wings) {
-      const flap = Math.sin(t * 14) * 0.45;
-      this.heroRig.wings[0]!.rotation.z = 0.4 + flap;
-      this.heroRig.wings[1]!.rotation.z = -0.4 - flap;
+      const flap = Math.sin(t * 16) * 0.55;
+      this.heroRig.wings[0]!.rotation.z = 0.45 + flap;
+      this.heroRig.wings[1]!.rotation.z = -0.45 - flap;
+      this.heroRig.wings[0]!.rotation.y = Math.sin(t * 8) * 0.08;
+      this.heroRig.wings[1]!.rotation.y = -Math.sin(t * 8) * 0.08;
     }
-    this.heroRig.body.position.y = Math.sin(t * 3) * 0.04;
+    // Omnitrix / emissive pulse + flame flicker
+    const pulse = 0.82 + Math.sin(t * 5.8) * 0.18;
+    for (const g of this.heroRig.glowBits) {
+      g.scale.setScalar(0.9 + pulse * 0.14);
+      g.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const mat = mesh.material as THREE.MeshStandardMaterial;
+        if (mat && 'emissiveIntensity' in mat) {
+          if (mat.userData.baseEm == null) mat.userData.baseEm = mat.emissiveIntensity;
+          mat.emissiveIntensity = (mat.userData.baseEm as number) * pulse;
+        }
+      });
+    }
+    // Heatblast flame / hair spikes / anim parts
+    if (this.heroRig.animParts) {
+      for (let i = 0; i < this.heroRig.animParts.length; i++) {
+        const p = this.heroRig.animParts[i]!;
+        const flicker = 0.9 + Math.sin(t * 18 + i * 1.7) * 0.12 + Math.sin(t * 31 + i) * 0.06;
+        p.scale.y = flicker;
+        p.rotation.z = Math.sin(t * 9 + i) * 0.08;
+      }
+    }
+    // Four Arms secondary arms
+    if (this.heroRig.extraArms) {
+      for (let i = 0; i < this.heroRig.extraArms.length; i++) {
+        const a = this.heroRig.extraArms[i]!;
+        a.rotation.x =
+          Math.sin(t * 2.3 + i * 1.4) * 0.18 + (running ? swing * 0.45 * (i % 2 ? 1 : -1) : 0);
+        a.rotation.z = Math.sin(t * 1.6 + i) * 0.08;
+      }
+    }
+    // Omnitrix watch spin when human
+    if (this.heroRig.watch && this.formId === 'human') {
+      this.heroRig.watch.rotation.z = Math.sin(t * 2) * 0.05;
+    }
+    // Follow omni light
+    const ol = this.scene.getObjectByName('omniLight') as THREE.PointLight | undefined;
+    if (ol && this.heroRig) {
+      const hp = this.heroPos();
+      ol.position.lerp(new THREE.Vector3(hp.x, hp.y + 1.2, hp.z), 1 - Math.pow(0.001, dt));
+      ol.intensity = 0.4 + pulse * 0.35;
+      ol.color.setHex(this.form.color);
+    }
   }
 
   private updateEnemies(dt: number) {
