@@ -1,0 +1,31 @@
+[gd_scene load_steps=6 format=3 uid="uid://bhpbar00001a"]
+
+[ext_resource type="Script" path="res://scripts/HPBar.gd" id="1_hpbar"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_bg"]
+size = Vector2(1.05, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="Mat_bg"]
+shading_mode = 0
+albedo_color = Color(0.05, 0.05, 0.07, 1)
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_fill"]
+size = Vector2(1, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="Mat_fill"]
+shading_mode = 0
+albedo_color = Color(0.15, 0.9, 0.2, 1)
+billboard_mode = 1
+
+[node name="HPBar" type="Node3D"]
+script = ExtResource("1_hpbar")
+
+[node name="Background" type="MeshInstance3D" parent="."]
+mesh = SubResource("QuadMesh_bg")
+material_override = SubResource("Mat_bg")
+
+[node name="Fill" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+mesh = SubResource("QuadMesh_fill")
+material_override = SubResource("Mat_fill")

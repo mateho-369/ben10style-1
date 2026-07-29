@@ -1,0 +1,35 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+/build/
+/export/
+*.import
+export_presets.cfg.local
+
+# Godot exports / binaries
+*.apk
+*.aab
+*.ipa
+*.pck
+*.exe
+*.dmg
+*.zip
+
+# Keystores & secrets — NEVER commit these
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+release.keystore
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Blender working files (keep exported .glb, not the .blend if large)
+*.blend1
+*.blend2
+
+# Editor
+.vscode/
+*.tmp

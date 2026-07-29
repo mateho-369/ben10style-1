@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3 uid="uid://bhitbox0001a"]
+
+[ext_resource type="Script" path="res://scripts/Hitbox.gd" id="1_hitbox"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hb"]
+size = Vector3(2, 1.8, 2.5)
+
+[node name="Hitbox" type="Area3D"]
+collision_layer = 2
+collision_mask = 4
+monitorable = false
+script = ExtResource("1_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_hb")

@@ -1,0 +1,236 @@
+[gd_scene load_steps=17 format=3 uid="uid://bmain000001a"]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/PlayerCharacter.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/VirtualJoystick.gd" id="3_joy"]
+[ext_resource type="PackedScene" uid="uid://benemy00001a" path="res://scenes/Enemy.tscn" id="4_enemy"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.18, 0.32, 0.55, 1)
+sky_horizon_color = Color(0.55, 0.62, 0.72, 1)
+ground_bottom_color = Color(0.12, 0.13, 0.15, 1)
+ground_horizon_color = Color(0.4, 0.42, 0.46, 1)
+
+[sub_resource type="Sky" id="Sky_res"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env_res"]
+background_mode = 2
+sky = SubResource("Sky_res")
+ambient_light_source = 3
+ambient_light_color = Color(0.55, 0.58, 0.65, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[sub_resource type="PlaneMesh" id="Plane_mesh"]
+size = Vector2(60, 60)
+
+[sub_resource type="StandardMaterial3D" id="Ground_mat"]
+albedo_color = Color(0.22, 0.28, 0.24, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="Ground_shape"]
+size = Vector3(60, 1, 60)
+
+[sub_resource type="CapsuleShape3D" id="Player_shape"]
+radius = 0.4
+height = 1.7
+
+[sub_resource type="Curve" id="Curve_fx"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTex_fx"]
+curve = SubResource("Curve_fx")
+
+[sub_resource type="ParticleProcessMaterial" id="FX_mat"]
+emission_shape = 1
+emission_sphere_radius = 0.5
+direction = Vector3(0, 1, 0)
+spread = 90.0
+initial_velocity_min = 3.0
+initial_velocity_max = 6.0
+gravity = Vector3(0, 2, 0)
+scale_min = 0.15
+scale_max = 0.4
+scale_curve = SubResource("CurveTex_fx")
+color = Color(0.4, 1, 0.6, 1)
+
+[sub_resource type="SphereMesh" id="FX_particle_mesh"]
+radius = 0.12
+height = 0.24
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_res")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7, -0.5, 0.5, 0, 0.7, 0.7, -0.7, -0.5, 0.5, 0, 12, 0)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="World"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="GroundMesh" type="MeshInstance3D" parent="World/Ground"]
+mesh = SubResource("Plane_mesh")
+material_override = SubResource("Ground_mat")
+
+[node name="GroundCollision" type="CollisionShape3D" parent="World/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("Ground_shape")
+
+[node name="Player" type="CharacterBody3D" parent="World" groups=["player"]]
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("2_player")
+
+[node name="Collision" type="CollisionShape3D" parent="World/Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("Player_shape")
+
+[node name="Body" type="Node3D" parent="World/Player"]
+
+[node name="HitboxPivot" type="Node3D" parent="World/Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+
+[node name="TransformFX" type="GPUParticles3D" parent="World/Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+emitting = false
+amount = 48
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.85
+process_material = SubResource("FX_mat")
+draw_pass_1 = SubResource("FX_particle_mesh")
+
+[node name="Enemy1" parent="World" instance=ExtResource("4_enemy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -4)
+
+[node name="Enemy2" parent="World" instance=ExtResource("4_enemy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -6)
+
+[node name="Enemy3" parent="World" instance=ExtResource("4_enemy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, 9)
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 0.78, 0.62, 0, -0.62, 0.78, 0, 0, 0)
+fov = 60.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="HBoxContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = 60.0
+theme_override_constants/separation = 20
+
+[node name="FormLabel" type="Label" parent="HUD/TopBar"]
+custom_minimum_size = Vector2(280, 0)
+text = "Kai (Human)"
+theme_override_font_sizes/font_size = 26
+
+[node name="EnergyBar" type="ProgressBar" parent="HUD/TopBar"]
+custom_minimum_size = Vector2(300, 28)
+size_flags_horizontal = 3
+max_value = 100.0
+value = 100.0
+
+[node name="HintLabel" type="Label" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 70.0
+offset_right = 300.0
+offset_bottom = 100.0
+horizontal_alignment = 1
+text = "WASD move · Space attack · E next form · Q prev · R revert"
+theme_override_font_sizes/font_size = 18
+
+[node name="VirtualJoystick" type="Control" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = -260.0
+offset_right = 260.0
+offset_bottom = -60.0
+script = ExtResource("3_joy")
+
+[node name="Base" type="Control" parent="HUD/VirtualJoystick"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="BaseBG" type="Panel" parent="HUD/VirtualJoystick/Base"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+modulate = Color(1, 1, 1, 0.35)
+
+[node name="Knob" type="Panel" parent="HUD/VirtualJoystick/Base"]
+custom_minimum_size = Vector2(80, 80)
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 140.0
+offset_bottom = 140.0
+modulate = Color(0.6, 0.9, 1, 0.7)
+
+[node name="ActionButtons" type="Control" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -280.0
+
+[node name="AttackButton" type="Button" parent="HUD/ActionButtons"]
+custom_minimum_size = Vector2(120, 120)
+offset_left = 150.0
+offset_top = 150.0
+offset_right = 270.0
+offset_bottom = 270.0
+text = "ATK"
+theme_override_font_sizes/font_size = 28
+
+[node name="HeavyButton" type="Button" parent="HUD/ActionButtons"]
+custom_minimum_size = Vector2(100, 100)
+offset_left = 20.0
+offset_top = 170.0
+offset_right = 120.0
+offset_bottom = 270.0
+text = "HVY"
+theme_override_font_sizes/font_size = 22
+
+[node name="TransformButton" type="Button" parent="HUD/ActionButtons"]
+custom_minimum_size = Vector2(110, 90)
+offset_left = 90.0
+offset_top = 40.0
+offset_right = 200.0
+offset_bottom = 130.0
+text = "MORPH"
+theme_override_font_sizes/font_size = 22
+
+[node name="RevertButton" type="Button" parent="HUD/ActionButtons"]
+custom_minimum_size = Vector2(90, 70)
+offset_left = 210.0
+offset_top = 50.0
+offset_right = 300.0
+offset_bottom = 120.0
+text = "HUMAN"
+theme_override_font_sizes/font_size = 16
